@@ -14,6 +14,10 @@ test_that("references reject code and cannot resolve outside the session", {
   makeActiveBinding("active", function() stop("PRIVATE"), env)
   expect_error(eval(quote(dsDates::asDateDS("active")), env), "unavailable")
   expect_error(asDateDS("missing"), "unavailable")
+  invalid <- rawToChar(as.raw(255))
+  Encoding(invalid) <- "UTF-8"
+  expect_silent(message <- tryCatch(asDateDS(invalid), error = conditionMessage))
+  expect_identical(message, "Invalid object reference")
 })
 
 test_that("registration exposes only assign methods", {

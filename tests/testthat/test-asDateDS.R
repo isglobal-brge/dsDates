@@ -25,3 +25,17 @@ test_that("conversion adds columns without recycling or temporary assignment", {
     expect_named(x, "text")
   }, datashield.privacyControlLevel = "permissive")
 })
+
+test_that("invalid source encodings become NA without discarding valid rows", {
+  invalid <- rawToChar(as.raw(255))
+  Encoding(invalid) <- "UTF-8"
+  x <- c("2020-01-01", invalid, "2020-02-29")
+  expect_silent(result <- asDateDS("x"))
+  expect_identical(result, as.Date(c("2020-01-01", NA, "2020-02-29")))
+  Encoding(x[2]) <- "bytes"
+  expect_silent(result <- asDateDS("x"))
+  expect_true(is.na(result[2]))
+  x <- c("2020-01-01", strrep("X", 1024), "2020-02-29")
+  expect_silent(result <- asDateDS("x"))
+  expect_identical(result, as.Date(c("2020-01-01", NA, "2020-02-29")))
+})

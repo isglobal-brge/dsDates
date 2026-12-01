@@ -29,7 +29,18 @@ asDateDS <- function(x, format = NULL, origin = NULL, table.name = NULL,
   if (identical(class(value), "Date")) {
     output <- .date_vector(value)
   } else if (is.character(value) && !is.object(value) && is.null(dim(value))) {
-    output <- suppressWarnings(as.Date(value, format = format))
+    # Invalid source encodings must not abort conversion or reveal parse diagnostics.
+    value <- iconv(enc2utf8(value), from = "UTF-8", to = "UTF-8", sub = NA)
+    output <- tryCatch(suppressWarnings(as.Date(value, format = format)),
+      error = function(e) {
+        # strptime limits vary across platforms. Preserve good rows if one input
+        # is too long or otherwise causes the vectorized parser to fail.
+        days <- vapply(value, function(item) {
+          tryCatch(suppressWarnings(as.numeric(as.Date(item, format = format))),
+                   error = function(e) NA_real_)
+        }, numeric(1), USE.NAMES = FALSE)
+        as.Date(days, origin = "1970-01-01")
+      })
   } else if (.date_numeric(value)) {
     value[!is.finite(value)] <- NA_real_
     output <- as.Date(value, origin = origin)

@@ -55,3 +55,11 @@ test_that("invalid date criteria cannot reach selection", {
     expect_error(subsetByDateDS("x", "d", year = 2020), "plain Date")
   }, datashield.privacyControlLevel = "permissive")
 })
+
+test_that("unrepresentable Date components do not emit record-derived warnings", {
+  with_date_options({
+    x <- data.frame(d = as.Date(c(rep(18262, 3), rep(1e12, 3)), origin = "1970-01-01"))
+    expect_silent(result <- subsetByDateDS("x", "d", year = 2020))
+    expect_identical(result, c(1, 1, 1, 0, 0, 0))
+  }, nfilter.subset = 3, datashield.privacyControlLevel = "permissive")
+})

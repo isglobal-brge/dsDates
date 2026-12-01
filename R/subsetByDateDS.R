@@ -64,7 +64,9 @@ subsetByDateDS <- function(x.name, date_column, day = NULL, month = NULL,
     directives <- c("%d", "%m", "%Y")
     for (i in seq_along(components)) {
       if (!is.null(components[[i]])) {
-        matches <- matches & as.integer(format(dates, directives[i])) %in% components[[i]]
+        # Dates outside the platform's representable calendar range do not match.
+        component <- suppressWarnings(as.integer(format(dates, directives[i])))
+        matches <- matches & component %in% components[[i]]
       }
     }
   }

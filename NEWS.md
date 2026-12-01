@@ -14,6 +14,9 @@
   replacement, equal-length components and UTC POSIXct construction. Invalid
   dates become NA without record-derived warnings or values in errors.
 - Use base R throughout; remove wkb and lubridate dependencies.
+- Treat invalid source encodings and parser-failing text rows as NA without
+  discarding valid rows; suppress diagnostics from unrepresentable Date
+  components, following an independent privacy review.
 - Replace placeholder documentation and metadata, add usage and migration notes,
   and consolidate tests into a small testthat suite. Identify authors from git
   history and retain the existing MIT licence.

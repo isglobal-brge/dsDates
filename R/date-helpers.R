@@ -11,7 +11,8 @@
 
 .date_string <- function(x) {
   is.character(x) && !is.object(x) && length(x) == 1L && !is.na(x) &&
-    nzchar(x) && nchar(x, type = "bytes") <= .date_setting("nfilter.string", 80)
+    nzchar(x) && nchar(x, type = "bytes") <= .date_setting("nfilter.string", 80) &&
+    !is.na(iconv(enc2utf8(x), from = "UTF-8", to = "UTF-8", sub = NA))
 }
 
 .date_name <- function(x) {
