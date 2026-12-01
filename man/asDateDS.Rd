@@ -2,13 +2,42 @@
 % Please edit documentation in R/asDateDS.R
 \name{asDateDS}
 \alias{asDateDS}
-\title{Title}
+\title{Convert a server vector to Date}
 \usage{
-asDateDS(x, format, origin)
+asDateDS(
+  x,
+  format = NULL,
+  origin = NULL,
+  table.name = NULL,
+  column.name = NULL
+)
 }
 \arguments{
-\item{origin}{}
+\item{x}{Object name or simple \code{table$column} reference on the server.}
+
+\item{format}{NULL for ISO dates, or hex encoding of the UTF-8 bytes of one
+strptime format string. Serialized R objects are not accepted.}
+
+\item{origin}{NULL for the Unix epoch, or a date string in YYYY-MM-DD format.}
+
+\item{table.name}{Optional server data frame to receive the result as a column.}
+
+\item{column.name}{Name of the result column when \code{table.name} is supplied.}
+}
+\value{
+A Date vector or data frame, for server assignment only.
 }
 \description{
-Title
+Convert a server vector to Date
+}
+\details{
+Plain Date vectors (including dsOMOP columns), character vectors and
+numeric days since origin are supported. Invalid dates become NA without
+reporting values or counts. Format text is limited to 128 UTF-8 bytes and
+the server's \code{nfilter.string} (default 80). Supported directives are
+\verb{\%a}, \verb{\%A}, \verb{\%b}, \verb{\%B}, \verb{\%c}, \verb{\%C}, \verb{\%d}, \verb{\%D}, \verb{\%e}, \verb{\%F}, \verb{\%g}, \verb{\%G},
+\verb{\%h}, \verb{\%H}, \verb{\%I}, \verb{\%j}, \verb{\%m}, \verb{\%M}, \verb{\%p}, \verb{\%R}, \verb{\%r}, \verb{\%S}, \verb{\%T}, \verb{\%u},
+\verb{\%U}, \verb{\%V}, \verb{\%w}, \verb{\%W}, \verb{\%x}, \verb{\%X}, \verb{\%y}, \verb{\%Y}, \verb{\%z}, \verb{\%Z}, \code{\%\%} and
+\verb{\%OS} (optionally followed by a digit 0 to 6). Availability and locale
+semantics follow the server's strptime implementation.
 }

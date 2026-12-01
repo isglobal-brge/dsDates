@@ -2,71 +2,45 @@
 % Please edit documentation in R/makeDateDS.R
 \name{makeDateDS}
 \alias{makeDateDS}
-\title{Make Date from Separate Year/Month/Day Columns}
+\title{Construct server dates from numeric components}
 \usage{
 makeDateDS(
   year.name,
-  month.name,
-  day.name,
-  hour.name,
-  minute.name,
-  second.name,
-  format,
-  newobj
+  month.name = NULL,
+  day.name = NULL,
+  hour.name = NULL,
+  minute.name = NULL,
+  second.name = NULL,
+  format = "Date",
+  newobj = NULL,
+  table.name = NULL,
+  column.name = NULL
 )
 }
 \arguments{
-\item{year.name}{Character string providing the name of the year column/vector (mandatory).}
+\item{year.name}{Name or \code{table$column} reference for the numeric year vector.}
 
-\item{month.name}{Character string providing the name of the month column/vector (optional, defaults to NULL → uses 1).}
+\item{month.name, day.name}{Optional references; missing components default to 1.}
 
-\item{day.name}{Character string providing the name of the day column/vector (optional, defaults to NULL → uses 1).}
+\item{hour.name, minute.name, second.name}{Optional references for POSIXct output;
+missing components default to 0. Fractional seconds are allowed.}
 
-\item{hour.name}{Character string providing the name of the hour column/vector (optional, defaults to NULL → uses 0).}
+\item{format}{Output class: \code{Date} or \code{POSIXct} (UTC).}
 
-\item{minute.name}{Character string providing the name of the minute column/vector (optional, defaults to NULL → uses 0).}
+\item{newobj}{Retained for compatibility; assignment is handled by DataSHIELD.}
 
-\item{second.name}{Character string providing the name of the second column/vector (optional, defaults to NULL → uses 0).}
+\item{table.name}{Optional server data frame to receive the result as a column.}
 
-\item{format}{Character string specifying output format: "Date" (default) or "POSIXct".}
-
-\item{newobj}{Character string providing the name for the output object.}
+\item{column.name}{Name of the result column when \code{table.name} is supplied.}
 }
 \value{
-A Date or POSIXct vector with the combined date values.
+A Date/POSIXct vector or data frame, for server assignment only.
 }
 \description{
-Creates a Date or POSIXct object from separate numeric year, month, and day columns.
-Handles missing values gracefully by using defaults (month/day = 1, hour/minute/second = 0).
-This function is useful for OMOP CDM data where birth dates are stored as separate
-year_of_birth, month_of_birth, day_of_birth columns.
+Construct server dates from numeric components
 }
 \details{
-Create Date or POSIXct from Year/Month/Day Columns
-
-The function handles NA values as follows:
-\itemize{
-\item If year is NA, the result is NA
-\item If month or day are NA but year exists, defaults are used (month=1, day=1)
-\item If hour/minute/second are NA but date components exist, defaults are used (0)
-}
-}
-\examples{
-\dontrun{
-# Year only (month/day default to 1)
-year_vec <- c(1990, 1991, 1992)
-makeDateDS("year_vec", NULL, NULL, NULL, NULL, NULL, "Date", "birth_date")
-
-# Year and month (day defaults to 1)
-year_vec <- c(1990, 1991, 1992)
-month_vec <- c(6, 7, 8)
-makeDateDS("year_vec", "month_vec", NULL, NULL, NULL, NULL, "Date", "birth_date")
-
-# Full date with NA handling
-year_vec <- c(1990, NA, 1992)
-month_vec <- c(6, 7, NA)
-day_vec <- c(15, 20, 25)
-makeDateDS("year_vec", "month_vec", "day_vec", NULL, NULL, NULL, "Date", "birth_date")
-}
-
+All supplied component vectors must be numeric and have the same
+length. Missing years and invalid calendar/time components yield NA.
+No conversion diagnostics derived from individual records are returned.
 }

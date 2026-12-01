@@ -2,13 +2,41 @@
 % Please edit documentation in R/subsetByDateDS.R
 \name{subsetByDateDS}
 \alias{subsetByDateDS}
-\title{Title}
+\title{Select server rows using a Date column}
 \usage{
-subsetByDateDS(x.name, date_column, day, month, year, range)
+subsetByDateDS(
+  x.name,
+  date_column,
+  day = NULL,
+  month = NULL,
+  year = NULL,
+  range = NULL,
+  return.data.frame = FALSE
+)
 }
 \arguments{
-\item{range}{}
+\item{x.name}{Name of a plain server data frame.}
+
+\item{date_column}{Name of its Date column (including plain dsOMOP Dates).}
+
+\item{day, month, year}{Optional integer selections, as numeric vectors or
+comma-separated integer text. Supplied components are combined with AND.}
+
+\item{range}{Inclusive YYYY-MM-DD start/end dates, as two strings or one
+comma-separated string. Cannot be combined with day/month/year.}
+
+\item{return.data.frame}{TRUE to assign the subset; FALSE (the legacy default)
+to assign a numeric 0/1 selection vector on the server.}
+}
+\value{
+A data frame or numeric selection vector, for server assignment only.
 }
 \description{
-Title
+Select server rows using a Date column
+}
+\details{
+Missing dates are excluded. Both modes require permissive
+\code{datashield.privacyControlLevel} and enforce \code{nfilter.subset} (default 3)
+on the selected rows and any non-empty complement. Empty selections are
+blocked. Counts and record values are never returned to the analyst.
 }

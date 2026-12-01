@@ -1,30 +1,40 @@
-#' Title
+#' Convert a server vector to Date
 #'
-#' @param x
-#' @param format
-#' @param origin
-#'
-#' @return
+#' @param x Object name or simple `table$column` reference on the server.
+#' @param format NULL for ISO dates, or hex encoding of the UTF-8 bytes of one
+#'   strptime format string. Serialized R objects are not accepted.
+#' @param origin NULL for the Unix epoch, or a date string in YYYY-MM-DD format.
+#' @param table.name Optional server data frame to receive the result as a column.
+#' @param column.name Name of the result column when `table.name` is supplied.
+#' @return A Date vector or data frame, for server assignment only.
+#' @details Plain Date vectors (including dsOMOP columns), character vectors and
+#'   numeric days since origin are supported. Invalid dates become NA without
+#'   reporting values or counts. Format text is limited to 128 UTF-8 bytes and
+#'   the server's `nfilter.string` (default 80). Supported directives are
+#'   `%a`, `%A`, `%b`, `%B`, `%c`, `%C`, `%d`, `%D`, `%e`, `%F`, `%g`, `%G`,
+#'   `%h`, `%H`, `%I`, `%j`, `%m`, `%M`, `%p`, `%R`, `%r`, `%S`, `%T`, `%u`,
+#'   `%U`, `%V`, `%w`, `%W`, `%x`, `%X`, `%y`, `%Y`, `%z`, `%Z`, `%%` and
+#'   `%OS` (optionally followed by a digit 0 to 6). Availability and locale
+#'   semantics follow the server's strptime implementation.
 #' @export
-#'
-#' @examples
-asDateDS <- function(x, format, origin){
+asDateDS <- function(x, format = NULL, origin = NULL, table.name = NULL,
+                     column.name = NULL) {
   format <- .decode_date_format(format)
-  x <- eval(parse(text=x), envir = parent.frame())
-  if(inherits(x, "character")){
-    output <- lubridate::as_date(x, format = format)
-  } else if (inherits(x, c("numeric", "integer"))){
-    if(is.null(origin)){
-      output <- lubridate::as_date(x)
-    } else {
-      output <- lubridate::as_date(x, origin)
-    }
+  if (is.null(format)) format <- "%Y-%m-%d"
+  if (is.null(origin)) origin <- "1970-01-01"
+  if (length(origin) != 1L) stop("origin must be one ISO date", call. = FALSE)
+  origin <- .date_iso(origin)
+  env <- parent.frame()
+  value <- .date_resolve(x, env)
+  if (identical(class(value), "Date")) {
+    output <- .date_vector(value)
+  } else if (is.character(value) && !is.object(value) && is.null(dim(value))) {
+    output <- suppressWarnings(as.Date(value, format = format))
+  } else if (.date_numeric(value)) {
+    value[!is.finite(value)] <- NA_real_
+    output <- as.Date(value, origin = origin)
   } else {
-    stop("Selected column is not of accepted class [numeric/integer/character]")
+    stop("Input must be a Date, character, numeric or integer vector", call. = FALSE)
   }
-  if(all(is.na(output))){
-    stop("Could not convert selected column to [Date]")
-  } else {
-    return(output)
-  }
+  .date_output(output, table.name, column.name, env)
 }

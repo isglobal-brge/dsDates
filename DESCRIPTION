@@ -1,20 +1,25 @@
 Package: dsDates
-Title: What the Package Does (One Line, Title Case)
-Version: 0.0.5
-Authors@R: 
-    person("First", "Last", , "first.last@example.com", role = c("aut", "cre"),
-           comment = c(ORCID = "YOUR-ORCID-ID"))
-Description: What the package does (one paragraph).
-License: `use_mit_license()`, `use_gpl3_license()` or friends to pick a
-    license
-Imports:
-  lubridate
+Title: Server Date Operations for 'DataSHIELD'
+Version: 0.0.6
+Authors@R: c(
+    person("Xavier", "Escribà Montagut", email = "xavier.escriba.montagut@gmail.com",
+           role = c("aut", "cre")),
+    person("David", "Sarrat González", role = "aut"),
+    person("Stuart", "Wheater", role = "ctb"))
+Description: Assign date conversions, construction, differences and date-based subsets
+    on DataSHIELD servers. Supports plain Date columns from dsOMOP, validated
+    text-only format transport and server-side disclosure controls.
+License: MIT + file LICENSE
+Suggests:
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.2
+RoxygenNote: 7.3.3
 AggregateMethods:
 AssignMethods:
-  asDateDS,
-  subsetByDateDS,
-  makeDateDS,
-  cbind
+    asDateDS,
+    subsetByDateDS,
+    makeDateDS,
+    dateDiffDS,
+    addDateColumnDS

@@ -17,6 +17,9 @@
   if (is.na(value) || grepl("[[:cntrl:]]", value)) {
     stop("format must contain valid printable UTF-8 text", call. = FALSE)
   }
+  if (nchar(value, type = "bytes") > .date_setting("nfilter.string", 80)) {
+    stop("format exceeds nfilter.string", call. = FALSE)
+  }
   # strptime directives supported by this protocol; other text is literal.
   literals <- gsub("%(OS[0-6]?|[aAbBcCdDeFgGhHIjmMpRrSTuUVwWxXyYzZ%])", "", value,
                    perl = TRUE)

@@ -8,3 +8,20 @@ test_that("format transport accepts text bytes and rejects serialized objects", 
     expect_error(dsDates:::.decode_date_format(bad), "format")
   }
 })
+
+
+test_that("format text obeys the server string filter and supported directives", {
+  hex <- function(x) paste(sprintf("%02x", as.integer(charToRaw(enc2utf8(x)))), collapse = "")
+  for (value in c("%d/%m/%Y", "%Y年%m月%d日", "%Y-%m-%d %H:%M:%OS3", "%% %b %e")) {
+    expect_identical(dsDates:::.decode_date_format(hex(value)), value)
+  }
+  for (value in c("%", "%Q", "%n", "%t", "%EY")) {
+    expect_error(dsDates:::.decode_date_format(hex(value)), "unsupported")
+  }
+  with_date_options({
+    expect_error(dsDates:::.decode_date_format(hex("%Y-%m-%d")), "nfilter.string")
+  }, nfilter.string = 4)
+  with_date_options({
+    expect_error(dsDates:::.decode_date_format(hex("%Y-%m-%d")), "nfilter.string")
+  }, nfilter.string = NULL, default.nfilter.string = "4")
+})
