@@ -10,6 +10,8 @@ Description: Assign date conversions, construction, differences and date-based s
     on DataSHIELD servers. Supports plain Date columns from dsOMOP, validated
     text-only format transport and server-side disclosure controls.
 License: MIT + file LICENSE
+URL: https://github.com/isglobal-brge/dsDates
+BugReports: https://github.com/isglobal-brge/dsDates/issues
 Suggests:
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
